@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Eres Mi Universo ❤️</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #020208;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #ui {
+      position: absolute;
+      top: 15px;
+      width: 100%;
+      text-align: center;
+      color: #fff;
+      pointer-events: none;
+      z-index: 10;
+      padding: 0 10px;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 5vw, 2.5rem);
+      text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4, 0 0 40px #ff1493;
+      margin: 0;
+      letter-spacing: 1.5px;
+      animation: glow 3s ease-in-out infinite alternate;
+    }
+
+    p {
+      font-size: clamp(0.85rem, 3vw, 1.1rem);
+      opacity: 0.85;
+      color: #e0e0e0;
+      text-shadow: 0 0 5px #000;
+      margin-top: 5px;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4; }
+      to { text-shadow: 0 0 20px #ff1493, 0 0 35px #ff1493, 0 0 50px #ff69b4; }
+    }
+
+    /* Botón flotante adaptado a móviles */
+    #music-btn {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      z-index: 20;
+      background: rgba(255, 105, 180, 0.25);
+      border: 1.5px solid #ff69b4;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: clamp(0.85rem, 2.8vw, 1rem);
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 0 15px rgba(255, 105, 180, 0.4);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #music-btn:active, #music-btn:hover {
+      background: rgba(255, 105, 180, 0.5);
+      box-shadow: 0 0 25px rgba(255, 105, 180, 0.8);
+      transform: scale(1.05);
+    }
+
+    @media (max-width: 480px) {
+      #music-btn {
+        bottom: 15px;
+        right: 50%;
+        transform: translateX(50%);
+        white-space: nowrap;
+      }
+      #music-btn:active, #music-btn:hover {
+        transform: translateX(50%) scale(1.05);
+      }
+    }
+  </style>
+  <!-- Librerías 3D -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+  <!-- Audio de fondo -->
+  <audio id="bg-music" loop src="vamonos_a_marte.mpeg"></audio>
+
+  <!-- Botón de música -->
+  <button id="music-btn" onclick="toggleMusic()">🎵 Reproducir Música</button>
+
+  <div id="ui">
+    <h1>✨ Eres Mi Universo ✨</h1>
+    <p>Siempre te voy a amar jatziry</p>
+  </div>
+
+  <script>
+    // --- 1. MÚSICA Y INTERACCIÓN TÁCTIL ---
+    const audio = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-btn');
+    let isPlaying = false;
+
+    function toggleMusic() {
+      if (isPlaying) {
+        audio.pause();
+        musicBtn.innerHTML = '🎵 Reproducir Música';
+        musicBtn.style.borderColor = '#ff69b4';
+      } else {
+        audio.play().catch(() => {});
+        musicBtn.innerHTML = '🎶 Pausar Música';
+        musicBtn.style.borderColor = '#00ffcc';
+      }
+      isPlaying = !isPlaying;
+    }
+
+    // Permitir inicio de audio al tocar/clickear la pantalla en móviles
+    const handleFirstInteraction = () => {
+      if (!isPlaying) {
+        audio.play().then(() => {
+          isPlaying = true;
+          musicBtn.innerHTML = '🎶 Pausar Música';
+          musicBtn.style.borderColor = '#00ffcc';
+        }).catch(() => {});
+      }
+    };
+    window.addEventListener('click', handleFirstInteraction, { once: true });
+    window.addEventListener('touchstart', handleFirstInteraction, { once: true });
+
+    // --- 2. CONFIGURACIÓN 3D RESPONSIVE ---
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x020208, 0.005);
+
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    
+    // Adaptar distancia de cámara según el dispositivo
+    const isMobile = window.innerWidth < 768;
+    camera.position.set(0, 0, isMobile ? 65 : 50);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.6;
+    controls.rotateSpeed = isMobile ? 0.8 : 0.5;
+    controls.enableZoom = true;
+
+    // --- 3. ILUMINACIÓN ---
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+    scene.add(ambientLight);
+
+    const pointLight = new THREE.PointLight(0xff69b4, 3, 120);
+    pointLight.position.set(0, 0, 0);
+    scene.add(pointLight);
+
+    // --- 4. CAMPO DE ESTRELLAS Y NEBULOSA ---
+    const starsGeometry = new THREE.BufferGeometry();
+    const starsCount = isMobile ? 3000 : 6000;
+    const starPositions = new Float32Array(starsCount * 3);
+
+    for (let i = 0; i < starsCount * 3; i++) {
+      starPositions[i] = (Math.random() - 0.5) * 300;
+    }
+
+    starsGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: isMobile ? 0.8 : 0.6, transparent: true, opacity: 0.85 });
+    const starField = new THREE.Points(starsGeometry, starsMaterial);
+    scene.add(starField);
+
+    // --- 5. FOTOS Y FRASES DISPERSAS COMO ESTRELLAS ---
+    const photoUrls = [
+      '1.jpeg',
+      '2.jpeg',
+      '3.jpeg',
+      '4.jpeg',
+      '5.jpeg',
+      '6.jpeg',
+      '7.jpeg',
+      '8.jpeg',
+      '9.jpeg',
+      '10.jpeg',
+      '11.jpeg',
+      '12.jpeg',
+      '13.jpeg',
+      '14.jpeg',
+      '15.jpeg',
+      '17.jpeg',
+      '18.jpeg',
+      '19.jpeg',
+      '20.jpeg',
+      '21.jpeg'
+    ];
+
+    const phrases = [
+      "Eres mi lugar favorito",
+      "Contigo el tiempo vuela",
+      "Mi estrella más brillante",
+      "Gracias por existir",
+      "Te amo infinitamente",
+      "Mi universo entero",
+      "Quiero estar junto a ti toda la vida",
+      "Mi persona favorita",
+      "La luz de mis días",
+      "Mi razón de sonreír"
+    ];
+
+    const textureLoader = new THREE.TextureLoader();
+    const photosGroup = new THREE.Group();
+
+    function createTextTexture(text) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      ctx.font = 'Bold 30px sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = '#ff69b4';
+      ctx.shadowBlur = 14;
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function createFallbackTexture(name) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 300;
+      canvas.height = 400;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ff1493';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'Bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(name, canvas.width / 2, canvas.height / 2);
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    // Posiciones distribuidas en esfera 3D (Efecto Constelación)
+    const cardWidth = isMobile ? 5.5 : 6;
+    const cardHeight = isMobile ? 7.3 : 8;
+
+    photoUrls.forEach((url, i) => {
+      const cardContainer = new THREE.Group();
+
+      // Coordenadas esféricas en el universo
+      const phi = Math.acos(-1 + (2 * i) / photoUrls.length);
+      const theta = Math.sqrt(photoUrls.length * Math.PI) * phi;
+      const dist = isMobile ? 25 + (i % 3) * 6 : 28 + (i % 3) * 8; 
+
+      const posX = dist * Math.cos(theta) * Math.sin(phi);
+      const posY = dist * Math.sin(theta) * Math.sin(phi) * 0.7; 
+      const posZ = dist * Math.cos(phi);
+
+      cardContainer.position.set(posX, posY, posZ);
+
+      const geometry = new THREE.PlaneGeometry(cardWidth, cardHeight);
+
+      textureLoader.load(
+        url,
+        (texture) => {
+          const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide });
+          const mesh = new THREE.Mesh(geometry, material);
+          cardContainer.add(mesh);
+        },
+        undefined,
+        () => {
+          const fallbackTex = createFallbackTexture(url.split('.')[0]);
+          const material = new THREE.MeshBasicMaterial({ map: fallbackTex, side: THREE.DoubleSide });
+          const mesh = new THREE.Mesh(geometry, material);
+          cardContainer.add(mesh);
+        }
+      );
+
+      // Etiqueta de texto flotante debajo de la foto
+      const textTexture = createTextTexture(phrases[i % phrases.length]);
+      const textGeo = new THREE.PlaneGeometry(cardWidth * 1.3, 1.8);
+      const textMat = new THREE.MeshBasicMaterial({ map: textTexture, transparent: true, side: THREE.DoubleSide });
+      const textMesh = new THREE.Mesh(textGeo, textMat);
+      textMesh.position.set(0, -(cardHeight / 2 + 1.2), 0);
+      cardContainer.add(textMesh);
+
+      // Datos para animación individual de flotación
+      cardContainer.userData = {
+        originalY: posY,
+        speed: 0.8 + Math.random() * 0.8,
+        offset: Math.random() * Math.PI * 2
+      };
+
+      photosGroup.add(cardContainer);
+    });
+
+    // Sol central / Núcleo
+    const coreGeo = new THREE.SphereGeometry(isMobile ? 3 : 4, 32, 32);
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xff1493, wireframe: true });
+    const core = new THREE.Mesh(coreGeo, coreMat);
+    scene.add(core);
+
+    scene.add(photosGroup);
+
+    // --- 6. ANIMACIÓN Y RENDERING ---
+    let clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const elapsedTime = clock.getElapsedTime();
+
+      starField.rotation.y += 0.0003;
+      core.rotation.x += 0.006;
+      core.rotation.y += 0.006;
+
+      // Hacer que las fotos miren a la cámara y oscilen suavemente
+      photosGroup.children.forEach((card) => {
+        card.lookAt(camera.position);
+        
+        if (card.userData) {
+          card.position.y = card.userData.originalY + Math.sin(elapsedTime * card.userData.speed + card.userData.offset) * 0.8;
+        }
+      });
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // Redimensionado de pantalla y adaptación a orientación móvil
+    window.addEventListener('resize', () => {
+      const mobileCheck = window.innerWidth < 768;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.position.z = mobileCheck ? 65 : 50;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
